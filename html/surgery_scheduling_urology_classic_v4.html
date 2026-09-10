@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Urology Surgery Scheduling — Classic Layout</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        color: #000;
+        font-size: 9.5pt;
+        margin: 0;
+        background: #eee;
+      }
+
+      .page {
+        background: #fff;
+        width: 8.5in;
+        margin: 0.2in auto;
+        padding: 0.3in 0.35in;
+        box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
+        position: relative;
+      }
+
+      /* ---------- generic fill-in line ---------- */
+      .fill {
+        border: none;
+        border-bottom: 1px solid #000;
+        font-family: inherit;
+        font-size: inherit;
+        background: transparent;
+        padding: 0 2px;
+      }
+      .fill:focus {
+        outline: none;
+        background: #eaf3ff;
+      }
+
+      /* square checkbox that matches the scanned look */
+      .box {
+        -webkit-appearance: none;
+        appearance: none;
+        border: 2px solid #000;
+        width: 17px;
+        height: 17px;
+        vertical-align: -3px;
+        margin: 0 4px 0 0;
+        background: #fff;
+        cursor: pointer;
+      }
+      .box:checked::after {
+        content: 'X';
+        display: block;
+        font-weight: bold;
+        font-size: 14px;
+        line-height: 13px;
+        text-align: center;
+      }
+      .box.sm {
+        width: 12px;
+        height: 12px;
+        border-width: 1px;
+        vertical-align: -1px;
+      }
+      .box.sm:checked::after {
+        font-size: 10px;
+        line-height: 10px;
+      }
+
+      b,
+      strong {
+        font-weight: bold;
+      }
+
+      /* ---------- masthead ---------- */
+      .masthead {
+        position: relative;
+        text-align: center;
+        margin-bottom: 2px;
+      }
+      .logo-line {
+        font-size: 27pt;
+        font-weight: bold;
+        letter-spacing: -0.5px;
+        line-height: 1;
+      }
+      .logo-mark {
+        display: inline-block;
+        background: #000;
+        color: #fff;
+        font-style: italic;
+        font-size: 20pt;
+        padding: 0 5px;
+        margin-right: 6px;
+        vertical-align: 3px;
+      }
+      .subtitle {
+        font-weight: bold;
+        font-size: 11pt;
+      }
+      .faxline {
+        font-weight: bold;
+        font-size: 10.5pt;
+      }
+
+      .phyord {
+        position: absolute;
+        right: 0;
+        top: 6px;
+        text-align: center;
+        font-size: 15pt;
+      }
+      .phyord small {
+        display: block;
+        font-size: 9pt;
+      }
+
+      .hdr-row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin: 2px 0 4px;
+      }
+      .addchange-inline {
+        font-size: 12.5pt;
+        font-weight: bold;
+        line-height: 1.5;
+        white-space: nowrap;
+      }
+      .oc {
+        white-space: nowrap;
+        padding-bottom: 2px;
+      }
+
+      /* ---------- rows ---------- */
+      .r {
+        margin: 3px 0;
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .r .lbl {
+        font-weight: bold;
+      }
+      .r .grow {
+        flex: 1;
+      }
+
+      .caption {
+        display: flex;
+        font-size: 9pt;
+        font-weight: bold;
+        margin-top: -2px;
+      }
+
+      h2.sec {
+        font-size: 13pt;
+        margin: 5px 0 3px;
+      }
+
+      /* ---------- middle band: orders | PSO | facility ---------- */
+      .band {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .band .left {
+        flex: 0 0 46%;
+      }
+      .band .mid {
+        flex: 1;
+      }
+      .band .right {
+        flex: 0 0 130px;
+      }
+
+      .stack {
+        border: 1.5px solid #000;
+      }
+      .stack div {
+        border-bottom: 1.5px solid #000;
+        height: 22px;
+        position: relative;
+      }
+      .stack div:last-child {
+        border-bottom: none;
+      }
+      /* the writable square is the left ~46px, label sits outside to the right */
+      .stack .cbcell {
+        width: 46px;
+        border-right: 1.5px solid #000;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .cb-center {
+        margin: 0;
+      }
+      .stack label {
+        position: absolute;
+        left: 52px;
+        top: 3px;
+        font-weight: bold;
+        white-space: nowrap;
+      }
+      .stack label .norm {
+        font-weight: normal;
+        font-size: 7pt;
+      }
+      .stack label .norm.outside {
+        white-space: nowrap;
+      }
+      .band .mid {
+        overflow: visible;
+      }
+      .stack {
+        overflow: visible;
+      }
+
+      .facility-title {
+        font-weight: bold;
+      }
+
+      /* ---------- circle one ---------- */
+      .circle-one {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        font-size: 14pt;
+        font-weight: bold;
+        margin: 6px 0 4px;
+      }
+      .circle-one .opt {
+        cursor: pointer;
+        padding: 1px 9px;
+        border: 2.5px solid transparent;
+        border-radius: 50%;
+        user-select: none;
+      }
+      .circle-one .opt.on {
+        border-color: #000;
+      }
+
+      .instr {
+        font-size: 8.5pt;
+        font-style: italic;
+        font-weight: bold;
+        text-decoration: underline;
+        line-height: 1.35;
+        margin: 1px 0 6px;
+      }
+
+      /* ---------- procedure + location ---------- */
+      .proc-wrap {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .proc-wrap .procs {
+        flex: 1;
+      }
+
+      .locbox {
+        flex: 0 0 168px;
+        border: 1.5px solid #000;
+        padding: 2px 8px 3px;
+        font-size: 11.5pt;
+        font-weight: bold;
+        line-height: 1.16;
+      }
+      .locbox .t {
+        font-size: 10pt;
+      }
+      .locbox .opt {
+        cursor: pointer;
+        display: inline-block;
+        padding: 0 7px;
+        border: 2.5px solid transparent;
+        border-radius: 50%;
+        user-select: none;
+      }
+      .locbox .opt.on {
+        border-color: #000;
+      }
+
+      /* ---------- picklist (the new part) ---------- */
+      .picklist {
+        border: 1.5px solid #000;
+        margin: 5px 0;
+      }
+      .picklist .hd {
+        background: #ddd;
+        font-weight: bold;
+        font-size: 8.5pt;
+        padding: 1px 5px;
+        border-bottom: 1.5px solid #000;
+      }
+      .picklist .hd .note {
+        font-weight: normal;
+        font-style: italic;
+      }
+      .pl-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .pl-grid .it {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        font-size: 7.2pt;
+        padding: 0.5px 4px;
+        border-bottom: 1px solid #bbb;
+        line-height: 1.08;
+      }
+      .pl-grid .it:nth-child(odd) {
+        border-right: 1px solid #bbb;
+      }
+      .pl-grid .it .nm {
+        flex: 1;
+      }
+      .pl-grid .it .acr {
+        font-weight: bold;
+      }
+      .pl-grid .it .cpt {
+        font-weight: bold;
+        white-space: nowrap;
+      }
+      .pl-grid .it input.wr {
+        border: none;
+        border-bottom: 1px dotted #666;
+        font-size: 8.5pt;
+        font-family: inherit;
+        flex: 1;
+        background: transparent;
+      }
+
+      /* ---------- lower band ---------- */
+      .lower {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin-top: 4px;
+      }
+      .implement {
+        flex: 0 0 42%;
+        border: 1.5px solid #000;
+        padding: 4px 6px;
+        font-size: 9pt;
+      }
+      .implement .h {
+        font-weight: bold;
+        text-decoration: underline;
+        margin-bottom: 3px;
+      }
+      .implement .li {
+        margin: 2.5px 0 2.5px 6px;
+        font-weight: bold;
+        display: flex;
+        gap: 5px;
+      }
+      .midcol {
+        flex: 1;
+      }
+
+      .allergies {
+        border: 1.5px solid #000;
+        padding: 3px 6px 6px;
+        margin-bottom: 6px;
+      }
+      .allergies .t {
+        font-size: 11.5pt;
+        font-weight: bold;
+        font-family: 'Times New Roman', serif;
+      }
+
+      .hw {
+        border: 1.5px solid #000;
+        padding: 2px 8px;
+        margin-bottom: 4px;
+        width: 74%;
+        font-family: 'Times New Roman', serif;
+        font-size: 11.5pt;
+        font-weight: bold;
+      }
+      .anes {
+        border: 1.5px solid #000;
+        padding: 2px 8px 4px;
+        font-family: 'Times New Roman', serif;
+      }
+      .anes .t {
+        font-size: 11.5pt;
+        font-weight: bold;
+      }
+      .anes .fine {
+        font-size: 8.5pt;
+        font-weight: bold;
+      }
+
+      .equip {
+        flex: 0 0 200px;
+        border: 1.5px solid #000;
+        padding: 3px 5px 5px;
+      }
+      .equip .t {
+        font-weight: bold;
+        font-size: 10pt;
+        margin-bottom: 2px;
+      }
+
+      .ins .r {
+        margin: 6px 0;
+      }
+
+      .formno {
+        position: absolute;
+        left: 0.35in;
+        bottom: 0.18in;
+        font-size: 6.5pt;
+      }
+      .callline {
+        text-align: center;
+        font-weight: bold;
+        font-size: 11pt;
+        margin-top: 10px;
+      }
+
+      .print-bar {
+        max-width: 8.5in;
+        margin: 8px auto;
+        text-align: right;
+      }
+      .print-bar button {
+        font-size: 13px;
+        padding: 6px 15px;
+        cursor: pointer;
+        border: 1px solid #555;
+        background: #fff;
+        border-radius: 4px;
+      }
+      .print-bar .hint {
+        font-size: 11px;
+        color: #555;
+        margin-right: 10px;
+      }
+
+      @page {
+        size: letter portrait;
+        margin: 0.3in 0.32in;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+        /* The classic form was already a full page; the added procedure picklist
+       pushes it over. Scale the whole sheet down so it still prints on ONE page. */
+        /* Content is ~10.4in tall in a 10.4in printable area once the picklist is
+       added, so zoom the whole sheet slightly to guarantee a single page. */
+        .page {
+          box-shadow: none;
+          margin: 0;
+          width: auto;
+          padding: 0;
+          zoom: 0.84;
+        }
+        .print-bar {
+          display: none;
+        }
+        .fill:focus {
+          background: transparent;
+        }
+        .formno {
+          position: static;
+          margin-top: 2px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="print-bar">
+      <span class="hint"
+        >Click CYSTO/OPEN/ESWL/ROBOT and Right/Left/Bilateral/No&nbsp;Laterality
+        to circle them.</span
+      >
+      <button onclick="window.print()">Print / Save as PDF</button>
+    </div>
+
+    <div class="page">
+      <!-- ================= MASTHEAD ================= -->
+      <div class="masthead">
+        <div class="phyord">*PHYORD*<small>PHYORD</small></div>
+        <div class="logo-line">
+          <span class="logo-mark">HH</span>Health System
+        </div>
+        <div class="subtitle">Surgery Scheduling and Pre-Admission Center</div>
+        <div class="faxline">Fax to 265-7884</div>
+      </div>
+
+      <!-- Add/Change/Cancel on the left, Office Contact on the right, in one flex row -->
+      <div class="hdr-row">
+        <div class="addchange-inline">
+          <label><input type="checkbox" class="box" /> Add</label><br />
+          <label><input type="checkbox" class="box" /> Change</label>
+          <label style="margin-left: 12px"
+            ><input type="checkbox" class="box" /> Cancel</label
+          >
+        </div>
+        <div class="oc">
+          <span class="lbl">Office Contact</span
+          ><input class="fill" style="width: 3.3in" />
+        </div>
+      </div>
+
+      <div class="r">
+        <span class="lbl">Surgery Date:</span
+        ><input class="fill" style="width: 1.9in" />
+        <span class="lbl" style="margin-left: 10px">Surgery Time:</span
+        ><input class="fill" style="width: 1.5in" />
+        <span class="lbl" style="margin-left: 10px">Confirmation Number</span
+        ><input class="fill grow" />
+      </div>
+
+      <div class="r" style="margin-top: 12px">
+        <span class="lbl">Patient:</span><input class="fill grow" />
+      </div>
+      <div class="caption">
+        <span style="margin-left: 1.4in">Last</span>
+        <span style="margin-left: 2.2in">First</span>
+        <span style="margin-left: 2.1in">Middle</span>
+      </div>
+
+      <div class="r">
+        <span class="lbl">SS#</span><input class="fill" style="width: 2.7in" />
+        <label style="margin-left: 12px"
+          ><input type="checkbox" class="box" /> <b>Male</b></label
+        >
+        <label style="margin-left: 12px"
+          ><input type="checkbox" class="box" /> <b>Female</b></label
+        >
+        <span class="lbl" style="margin-left: 14px">DOB</span
+        ><input class="fill grow" />
+      </div>
+
+      <div class="r">
+        <span class="lbl">Phone #&nbsp; Home</span
+        ><input class="fill" style="width: 2.1in" />
+        <span class="lbl" style="margin-left: 8px">Work</span
+        ><input class="fill" style="width: 1.9in" />
+        <span class="lbl" style="margin-left: 8px">Cell</span
+        ><input class="fill grow" />
+      </div>
+
+      <!-- ================= PRE-PROCEDURAL BAND ================= -->
+      <h2 class="sec">Pre- procedural orders:</h2>
+
+      <div class="band">
+        <div class="left">
+          <div class="r">
+            <span class="lbl">Physician</span><input class="fill grow" />
+          </div>
+          <div class="r" style="margin-top: 10px">
+            <span class="lbl">Assistant</span><input class="fill grow" />
+          </div>
+          <div class="r" style="margin-top: 10px">
+            <span class="lbl">Length of OR time</span
+            ><input class="fill grow" />
+          </div>
+          <div class="r" style="margin-top: 16px">
+            <span class="lbl">Surgery recheck</span><input class="fill grow" />
+          </div>
+        </div>
+
+        <div class="mid">
+          <div
+            style="
+              font-family: 'Times New Roman', serif;
+              font-size: 12pt;
+              font-weight: bold;
+            "
+          >
+            PSO-Patient Status Order
+          </div>
+          <div class="stack">
+            <div>
+              <div class="cbcell"><input type="checkbox" class="box cb-center"></div>
+              <label>Admit to IP</label>
+            </div>
+            <div style="overflow: visible">
+              <div class="cbcell"><input type="checkbox" class="box cb-center"></div>
+              <label
+                >Admit IP only
+                <span class="norm outside">(Medicare surgery list)</span></label
+              >
+            </div>
+            <div>
+              <div class="cbcell"><input type="checkbox" class="box cb-center"></div>
+              <label>Outpatient in a Bed</label>
+            </div>
+            <div>
+              <div class="cbcell"><input type="checkbox" class="box cb-center"></div>
+              <label>Day Surgery</label>
+            </div>
+          </div>
+          <div class="r" style="margin-top: 5px">
+            <span
+              style="
+                font-family: 'Times New Roman', serif;
+                font-size: 12pt;
+                font-weight: bold;
+              "
+              >Unit Requested</span
+            >
+            <input class="fill grow" />
+          </div>
+        </div>
+
+        <div class="right">
+          <div class="facility-title">Facility</div>
+          <div class="stack">
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 34px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 40px">HHM</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 34px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 40px">W/C</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 34px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 40px">GMT</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 34px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 40px">MADISON</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 34px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 40px">CW</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 34px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 40px">HSC</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 34px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 40px">MSC</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CIRCLE ONE ================= -->
+      <div class="circle-one">
+        <span style="font-size: 13.5pt">CIRCLE ONE:</span>
+        <span class="opt" data-grp="approach">CYSTO</span>
+        <span class="opt" data-grp="approach">OPEN</span>
+        <span class="opt" data-grp="approach">ESWL</span>
+        <span class="opt" data-grp="approach">ROBOT</span>
+      </div>
+
+      <div class="r" style="font-size: 12pt">
+        <span class="lbl">Diagnosis</span
+        ><input class="fill" style="width: 4.1in" />
+        <span class="lbl">(ICD</span
+        ><input class="fill" style="width: 1.1in" /><span class="lbl">)</span>
+      </div>
+      <div class="instr">
+        For surgical sites with laterality please specify Right, Left, or
+        Bilateral (please use Check boxes or do not use abbreviations)<br />
+        For surgical sites with level, digit, teeth, or lesion, please indicate
+        specific site.<br />
+        Please write out procedure names in full. Do not abbreviate &mdash;
+        select from the list below when possible.
+      </div>
+
+      <!-- ================= NEW: PROCEDURE PICKLIST ================= -->
+      <div class="picklist">
+        <div class="hd">
+          UROLOGY PROCEDURES &mdash; check the procedure(s) requested, then
+          confirm below.
+          <span class="note">Full names shown; no abbreviations required.</span>
+        </div>
+        <div class="pl-grid">
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">CRULLS</span> &mdash; Cystoscopy, Retrograde
+              Ureteroscopy, Laser Lithotripsy, Stent</span
+            >
+            <span class="cpt">52356</span>
+          </div>
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">TURP</span> &mdash; Transurethral Resection of
+              Prostate</span
+            >
+            <span class="cpt">52601</span>
+          </div>
+
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">TURBT</span> &mdash; Transurethral Resection of
+              Bladder Tumor, Intravesical Gemcitabine</span
+            >
+            <span class="cpt">52234/35/40</span>
+          </div>
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">ESWL</span> &mdash; Extracorporeal Shockwave
+              Lithotripsy</span
+            >
+            <span class="cpt">50590</span>
+          </div>
+
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">PCNL</span> &mdash; Percutaneous
+              Nephrolithotomy</span
+            >
+            <span class="cpt">50080/81</span>
+          </div>
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">RALP</span> &mdash; Robotic Laparoscopic
+              Radical Prostatectomy</span
+            >
+            <span class="cpt">55866</span>
+          </div>
+
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">PLND</span> &mdash; Pelvic Lymph Node
+              Dissection</span
+            >
+            <span class="cpt">38770</span>
+          </div>
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">RAPN</span> &mdash; Robotic Partial
+              Nephrectomy</span
+            >
+            <span class="cpt">50543</span>
+          </div>
+
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">IPP</span> &mdash; Placement Inflatable Penile
+              Prosthesis</span
+            >
+            <span class="cpt">54401</span>
+          </div>
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">DVIU</span> &mdash; Direct Visualization
+              Internal Urethrotomy with Optilume</span
+            >
+            <span class="cpt">52276</span>
+          </div>
+
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">SPT</span> &mdash; Placement Suprapubic
+              Tube</span
+            >
+            <span class="cpt">51102</span>
+          </div>
+          <div class="it">
+            <input type="checkbox" class="box sm" />
+            <span class="nm"
+              ><span class="acr">HIFU</span> &mdash; High-Intensity Focused
+              Ultrasound of the Prostate</span
+            >
+            <span class="cpt">55880</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PERMIT / PROCEDURE + LOCATION ================= -->
+      <div class="proc-wrap" style="margin-top: 16px">
+        <div class="procs">
+          <div class="r">
+            <span class="lbl">Permit/ Primary Procedure</span
+            ><input class="fill grow" />
+          </div>
+          <div class="r" style="margin-top: 7px">
+            <input class="fill" style="width: 2.6in" />
+            <span class="lbl">CPT codes:</span><input class="fill grow" />
+          </div>
+          <div class="r" style="margin-top: 16px">
+            <span
+              class="lbl"
+              style="font-family: 'Times New Roman', serif; font-size: 13pt"
+              >Comments:</span
+            >
+            <input class="fill grow" />
+          </div>
+        </div>
+        <div class="locbox">
+          <span class="t">Location:</span><br />
+          <span class="opt" data-grp="loc1">Right</span><br />
+          <span class="opt" data-grp="loc1">Left</span><br />
+          <span class="opt" data-grp="loc1">Bilateral</span><br />
+          <span class="opt" data-grp="loc1">No Laterality</span>
+        </div>
+      </div>
+
+      <div class="proc-wrap" style="margin-top: 16px">
+        <div class="procs">
+          <div class="r">
+            <span class="lbl">Permit/ Secondary Procedure</span
+            ><input class="fill grow" />
+          </div>
+          <div class="r" style="margin-top: 7px">
+            <input class="fill" style="width: 2.6in" />
+            <span class="lbl">CPT codes:</span><input class="fill grow" />
+          </div>
+          <div class="r" style="margin-top: 16px">
+            <span
+              class="lbl"
+              style="font-family: 'Times New Roman', serif; font-size: 13pt"
+              >Comments:</span
+            >
+            <input class="fill grow" />
+          </div>
+        </div>
+        <div class="locbox">
+          <span class="t">Location:</span><br />
+          <span class="opt" data-grp="loc2">Right</span><br />
+          <span class="opt" data-grp="loc2">Left</span><br />
+          <span class="opt" data-grp="loc2">Bilateral</span><br />
+          <span class="opt" data-grp="loc2">No Laterality</span>
+        </div>
+      </div>
+
+      <!-- ================= LOWER BAND ================= -->
+      <div class="lower">
+        <div class="implement">
+          <div class="h">Implement the Following</div>
+          <div class="li">
+            <input type="checkbox" class="box sm" checked />
+            <span>ANES PreAdmit/PreOp Testing Orders</span>
+          </div>
+          <div class="li">
+            <input type="checkbox" class="box sm" />
+            <span>Surgeon will Place Orders in 1Chart</span>
+          </div>
+          <div class="li">
+            <input type="checkbox" class="box sm" />
+            <span>URO Urology Periop Hospital Phased</span>
+          </div>
+          <div class="li">
+            <input type="checkbox" class="box sm" />
+            <span>PEDURO Urology PeriOp Phased</span>
+          </div>
+          <div class="li">
+            <input type="checkbox" class="box sm" />
+            <span>Consult CAPS for Post Op PCA</span>
+          </div>
+          <div class="li">
+            <input type="checkbox" class="box sm" />
+            <span>Do Not Use Multimodal Analgesia</span>
+          </div>
+          <div class="li">
+            <input type="checkbox" class="box sm" />
+            <span>Urinalysis with Culture &amp; Sensitivity</span>
+          </div>
+          <div class="li">
+            <input type="checkbox" class="box sm" />
+            <span>NPO AFTER MIDNIGHT</span>
+          </div>
+          <div class="r" style="margin-top: 6px">
+            <span style="font-size: 9pt">Other Tests:</span
+            ><input class="fill grow" />
+          </div>
+        </div>
+
+        <div class="midcol">
+          <div class="allergies">
+            <span class="t">Allergies:</span
+            ><input class="fill" style="width: 2.1in" />
+            <input class="fill" style="width: 100%; margin-top: 7px" />
+          </div>
+          <div class="hw">
+            Height <input class="fill" style="width: 1.3in" /><br />
+            Weight <input class="fill" style="width: 1.3in; margin-top: 3px" />
+          </div>
+          <div class="anes">
+            <div class="t">Anesthesia Request</div>
+            <input class="fill" style="width: 100%; margin: 4px 0 3px" />
+            <div class="fine">*See Order for PCA<br />(Schedule Comment)</div>
+          </div>
+        </div>
+
+        <div class="equip">
+          <div class="t">Special Equipment</div>
+          <div class="stack">
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 32px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 38px; font-size: 9.5pt">C-ARM</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 32px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 38px; font-size: 9.5pt">EEG</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 32px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 38px; font-size: 9.5pt">Prosthesis</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 32px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 38px; font-size: 9.5pt">SSEP</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 32px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 38px; font-size: 9.5pt">Jackson table</label>
+            </div>
+            <div style="height: 19px">
+              <div class="cbcell" style="width: 32px"><input type="checkbox" class="box sm cb-center"></div>
+              <label style="left: 38px; font-size: 9.5pt"
+                >Nuclear Medicine</label
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= INSURANCE / SIGNATURE ================= -->
+      <div class="ins" style="margin-top: 8px">
+        <div class="r">
+          <span class="lbl" style="margin-left: 14px">Primary Ins Policy #</span
+          ><input class="fill" style="width: 2.4in" />
+          <span class="lbl">, Group #</span
+          ><input class="fill" style="width: 1.5in" />
+          <span class="lbl">, Subscriber</span><input class="fill grow" />
+        </div>
+        <div class="r">
+          <span class="lbl" style="margin-left: 14px"
+            >Secondary Ins Policy #</span
+          ><input class="fill" style="width: 2.4in" />
+          <span class="lbl">, Group #</span
+          ><input class="fill" style="width: 1.5in" />
+          <span class="lbl">, Subscriber</span><input class="fill grow" />
+        </div>
+        <div class="r" style="margin-top: 12px">
+          <span class="lbl" style="margin-left: 34px">Physician Signature</span
+          ><input class="fill" style="width: 3.3in" />
+          <span class="lbl">Date</span
+          ><input class="fill" style="width: 1.15in" />
+          <span class="lbl">Time</span><input class="fill grow" />
+        </div>
+      </div>
+
+      <div class="callline">
+        Please call 256-265-9999 for Pre-admission Testing Appt: Date<input
+          class="fill"
+          style="width: 1.3in"
+        />Time<input class="fill" style="width: 1.2in" />
+      </div>
+    </div>
+
+    <script>
+      // "CIRCLE ONE" and "Location" behave like radio groups drawn as circles
+      document.querySelectorAll('.opt').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var grp = el.dataset.grp;
+          var wasOn = el.classList.contains('on');
+          document
+            .querySelectorAll('.opt[data-grp="' + grp + '"]')
+            .forEach(function (o) {
+              o.classList.remove('on');
+            });
+          if (!wasOn) el.classList.add('on');
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+CRULLS: Cystoscopy, Retrograde pyelogram, Ureteroscopy, Laser Lithotripsy, and Stent placement (52356)
+
+RALP: Robotic-assisted laparoscopic radical prostatectomy (55866)
+
+PLND: Pelvic lymph node dissection (38770)
+
+RPLND: Retroperitoneal lymph node dissection (54530-adjacent / 38780)
+
+RAPN: robot-assisted partial nephrectomy (50543)
+
+DVIU: direct vision internal urethrotomy (52276)
+
+TURP: Transurethral resection of prostate (52601)
+
+TURBT: Transurethral resection of bladder tumor (52234/52235/52240, by tumor size)
+
+URS: Ureteroscopy with laser lithotripsy, renal or ureteral stone, no stent (52353)
+
+
+RPLND: retroperitoneal lymph node dissection (38780)
+
+HIFU: High-Intensity Focused Ultrasound (55880)
+
+PCNL: Percutaneous nephrolithotomy/pyelolithotomy, simple — stone(s) up to 2 cm (50080)
+
+PCNL: Percutaneous nephrolithotomy/pyelolithotomy, complex — stone(s) >2 cm, branching, or multiple locations (50081)
