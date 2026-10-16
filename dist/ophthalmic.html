@@ -26,6 +26,9 @@
     body { background: #fff; }
     .toolbar { display: none; }
     .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; break-after: page; }
+    /* --fit is set by the script below when a page is taller than the printable area:
+       scale it down, widening it first so it still fills the 7.5in line width. */
+    .page.fit { zoom: var(--fit); width: calc(7.5in / var(--fit)); }
     .page:last-of-type { break-after: auto; }
     input:focus { background: transparent !important; }
   }
@@ -98,6 +101,19 @@
   .inline-fill { display: flex; align-items: flex-end; gap: 3px; }
   .inline-fill .fill { width: .55in; height: 12px; font-size: 8pt; }
 
+  /* ---- procedure picklist (optional, from procedureList) ---- */
+  .picklist { border: 1px solid #000; margin-top: .08in; }
+  .picklist .hd { background: #ddd; border-bottom: 1px solid #000; padding: 1px 5px; font-weight: bold; }
+  .pl-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .pl-grid .it { display: flex; align-items: center; gap: 4px; padding: 2px 6px; font-size: 7.8pt; line-height: 1.22; border-bottom: 1px solid #bbb; cursor: pointer; }
+  .pl-grid .it:nth-child(odd) { border-right: 1px solid #bbb; }
+  .pl-grid .it .nm { flex: 1; }
+  .pl-grid .it .cpt { white-space: nowrap; }
+  .pl-lat { display: flex; align-items: center; gap: .3in; padding: 3px 6px; border-top: 1px solid #000; margin-top: -1px; background: #f2f2f2; font-weight: bold; font-size: 9.5pt; }
+
+  /* Sheets may run to two pages; keep boxes whole across the break. */
+  .picklist, .proc, .bottom, .sig, .box-panel { break-inside: avoid; }
+
   /* ---- laterality + procedures ---- */
   .lat { margin-top: .08in; font: italic bold 8pt Arial, Helvetica, sans-serif; text-decoration: underline; }
   .proc { display: flex; gap: .12in; align-items: flex-start; margin-top: .06in; }
@@ -154,6 +170,7 @@
 <body>
 <div class="toolbar">
   <strong>SSPAC Ophthalmic</strong>
+  <span id="fit-note"></span>
   <button type="button" onclick="window.print()">Print</button>
   <button type="button" onclick="if (confirm('Clear every field on this form?')) document.forms[0].reset()">Clear form</button>
 </div>
@@ -237,6 +254,7 @@
   </div>
 
   <div class="lat">For surgical sites with laterality please specify Right, Left, or Bilateral (please use Check boxes or do not use abbreviations)<br>For surgical sites with level, digit, teeth, or lesion, please indicate specific site.<br>Please, use only standard abbreviations for procedures.</div>
+
 
   <div class="proc">
     <div class="lines">
@@ -401,6 +419,29 @@
 
 </form>
 <script>
+  // Keep every page on one sheet of paper: measure each page's content at the print
+  // width (the screen page is 7.5in wide inside its padding, same as print) and, if it
+  // is taller than the printable 10.3in (11in less .35in margins), scale it to fit.
+  (function fitPages() {
+    const printable = 10.3 * 96 * 0.99;  // CSS px, with a little slack for rounding
+    const padding = 2 * 0.35 * 96;
+    const scales = [];
+    document.querySelectorAll('.page').forEach(page => {
+      page.classList.remove('fit');
+      page.style.minHeight = '0';
+      const content = page.getBoundingClientRect().height - padding;
+      page.style.minHeight = '';
+      if (content > printable) {
+        const fit = Math.floor(printable / content * 1000) / 1000;
+        page.style.setProperty('--fit', fit);
+        page.classList.add('fit');
+        scales.push(Math.floor(fit * 100));
+      }
+    });
+    document.getElementById('fit-note').textContent =
+      scales.length ? `Prints at ${Math.min(...scales)}% to fit on one page` : '';
+  })();
+
   // Let a selected radio button be cleared by clicking it again.
   document.addEventListener('mousedown', e => {
     const r = e.target.closest('label')?.querySelector('input[type=radio]') ?? (e.target.matches('input[type=radio]') ? e.target : null);

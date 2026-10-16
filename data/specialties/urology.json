@@ -12,5 +12,21 @@
     "@noMultimodal",
     "Urinalysis with Culture and Sensitivity"
   ],
-  "otherTestsLines": 1
+  "otherTestsLines": 1,
+  "procedureList": {
+    "items": [
+      { "abbr": "CRULLS", "name": "Cystoscopy, Retrograde Ureteroscopy, Laser Lithotripsy, Stent", "cpt": ["52356"] },
+      { "abbr": "TURP", "name": "Transurethral Resection of Prostate", "cpt": ["52601"] },
+      { "abbr": "TURBT", "name": "Transurethral Resection of Bladder Tumor, Intravesical Gemcitabine", "cpt": ["52234", "52235", "52240"] },
+      { "abbr": "ESWL", "name": "Extracorporeal Shockwave Lithotripsy", "cpt": ["50590"] },
+      { "abbr": "PCNL", "name": "Percutaneous Nephrolithotomy", "cpt": ["50080", "50081"] },
+      { "abbr": "RALP", "name": "Robotic Laparoscopic Radical Prostatectomy", "cpt": ["55866"] },
+      { "abbr": "PLND", "name": "Pelvic Lymph Node Dissection", "cpt": ["38770"] },
+      { "abbr": "RAPN", "name": "Robotic Partial Nephrectomy", "cpt": ["50543"] },
+      { "abbr": "IPP", "name": "Placement Inflatable Penile Prosthesis", "cpt": ["54401"] },
+      { "abbr": "DVIU", "name": "Direct Visualization Internal Urethrotomy with Optilume", "cpt": ["52276"] },
+      { "abbr": "SPT", "name": "Placement Suprapubic Tube", "cpt": ["51102"] },
+      { "abbr": "HIFU", "name": "High-Intensity Focused Ultrasound of the Prostate", "cpt": ["55880"] }
+    ]
+  }
 }
