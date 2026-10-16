@@ -1,0 +1,37 @@
+{
+  "title": "Surgery Scheduling and Pre-Admission Center",
+  "fax": "265-7884",
+  "barcode": "PHYORD",
+  "patPhone": "256-265-9999",
+
+  "pso": [
+    "Admit to IP",
+    { "text": "Admit IP only", "note": "(medicare surgery list)" },
+    "Outpatient in a Bed",
+    "Day Surgery"
+  ],
+  "unitRequested": true,
+  "insurance": ["Primary", "Secondary"],
+
+  "lateralityNotes": [
+    "For surgical sites with laterality please specify Right, Left, or Bilateral (please use Check boxes or do not use abbreviations)",
+    "For surgical sites with level, digit, teeth, or lesion, please indicate specific site.",
+    "Please, use only standard abbreviations for procedures."
+  ],
+  "procedureCount": 2,
+
+  "ordersTitle": "Implement the Following",
+  "orderColumns": 1,
+  "otherTestsLines": 2,
+  "orders": {
+    "anes": { "text": "ANES PreAdmit/PreOp Testing Orders", "checked": true, "locked": true },
+    "surgeonOrders": "Surgeon will Place Orders in 1Chart",
+    "capsConsult": "Consult CAPS for Post Op PCA",
+    "noMultimodal": "Do Not Use Multimodal Analgesia"
+  },
+
+  "equipment": ["C-ARM", "EEG", "Prosthesis", "SSEP", "Jackson table", "Nuclear Medicine"],
+
+  "bottomLayout": "standard",
+  "patLine": true
+}

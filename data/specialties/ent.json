@@ -1,0 +1,22 @@
+{
+  "specialty": "ENT",
+  "formNumber": "766609",
+  "updated": "2024-03-25",
+  "facilities": ["HHM", "WC", "GMT", "Madison", "Endo Madison", "Endo WC", "Endo Main"],
+  "lateralityNotes": [
+    "For surgical sites with laterality please specify Right, Left, or Bilateral (please use Check boxes)",
+    "For surgical sites with level, digit, teeth, or lesion, please indicate specific site.",
+    "Please, do not use abbreviations."
+  ],
+  "procedureCount": 3,
+  "orderSets": [
+    "@anes",
+    "@surgeonOrders",
+    "ENT Maxillo-Facial Periop Phase",
+    "PEDENT Maxillo-Facial PeriOp Phased",
+    "ORALMAX PeriOp Phased",
+    "@noMultimodal"
+  ],
+  "otherTestsLines": 1,
+  "equipment": ["CO2 Laser", "Medtronic Navigator", "Facial Nerve Monitor", "Nuclear Medicine"]
+}

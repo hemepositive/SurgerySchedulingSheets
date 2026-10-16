@@ -1,0 +1,406 @@
+{#- One SSPAC sheet. `s` is common.json merged with a specialty file (see build.py). -#}
+{%- macro field(label, width=None, grow=False, cls="") -%}
+<label class="f{{ ' grow' if grow }}{{ ' ' ~ cls if cls }}">{% if label %}<span>{{ label }}</span>{% endif %}<input class="fill"{% if width %} style="width:{{ width }}"{% endif %}></label>
+{%- endmacro %}
+{%- macro lines(n) -%}
+{% for _ in range(n) %}<input class="fill block" aria-label="Line {{ loop.index }}">{% endfor %}
+{%- endmacro %}
+{%- macro equipment_box() -%}
+<div class="box-panel equip">
+  <div class="panel-title">Special Equipment</div>
+  <div class="cells">
+    {% for e in s.equipment %}
+    <label class="opt"><input type="checkbox" class="cell"> {{ e }}</label>
+    {% endfor %}
+  </div>
+  {{ field("Other", grow=True, cls="mt") }}
+</div>
+{%- endmacro %}
+{%- macro anesthesia_box(pca=True) -%}
+<div class="box-panel anes">
+  <div class="serif">Anesthesia Request</div>
+  {{ lines(2) }}
+  {% if pca %}<div class="pca">*See Order for PCA<br>(Schedule Comment)</div>{% endif %}
+</div>
+{%- endmacro %}
+{%- macro hw_boxes() -%}
+<div class="box-panel hw">{{ field("Height", cls="serif") }}</div>
+<div class="box-panel hw">{{ field("Weight", cls="serif") }}</div>
+{%- endmacro %}
+{%- macro diagnosis_row() -%}
+<div class="row">{{ field("Diagnosis", grow=True) }}{{ field("(ICD", "1in") }}<b>)</b></div>
+{%- endmacro %}
+{%- macro masthead(show_actions=True) -%}
+<header class="mast">
+  <div class="actions">
+    {% if show_actions %}
+    <label><input type="checkbox" class="box lg"> Add</label>
+    <div><label><input type="checkbox" class="box lg"> Change</label> <label><input type="checkbox" class="box lg"> Cancel</label></div>
+    {% endif %}
+  </div>
+  <div class="center">
+    <img class="logo" src="{{ logo }}" alt="Health System">
+    {% if show_actions %}<div class="spec">{{ s.specialty }}</div>{% endif %}
+    <div class="ttl">{{ s.title }}</div>
+    <div class="ttl">Fax to {{ s.fax }}</div>
+  </div>
+  <div class="code">{{ s.barcodeSvg | safe }}<div>{{ s.barcode }}</div></div>
+</header>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSPAC {{ s.specialty }}</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #d9d9d9; color: #000;
+    font: 10pt/1.2 Arial, Helvetica, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center;
+    justify-content: center; padding: 8px; background: #2b2b2b; color: #fff;
+  }
+  .toolbar button { font: inherit; padding: 4px 14px; cursor: pointer; }
+  .page {
+    width: 8.5in; min-height: 11in; margin: .25in auto; padding: .35in .5in;
+    background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
+  @page { size: letter; margin: .35in .5in; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; break-after: page; }
+    .page:last-of-type { break-after: auto; }
+    input:focus { background: transparent !important; }
+  }
+
+  /* ---- fields ---- */
+  .row { display: flex; align-items: flex-end; gap: .14in; margin-top: .07in; }
+  .row.end { justify-content: flex-end; }
+  .f { display: flex; align-items: flex-end; gap: 4px; white-space: nowrap; font-weight: bold; }
+  .f.grow { flex: 1; min-width: 0; }
+  .f.mt { margin-top: 4px; }
+  .fill {
+    border: 0; border-bottom: 1px solid #000; border-radius: 0; background: transparent;
+    font: 10pt Arial, Helvetica, sans-serif; height: 15px; padding: 0 2px; min-width: 0;
+  }
+  .f.grow .fill { flex: 1; width: 0; }
+  .fill.block { display: block; width: 100%; margin-top: 4px; }
+  .fill:focus, .box:focus-visible, .cell:focus-visible { outline: none; background-color: #fff6c8; }
+
+  /* ---- check boxes: square = choose any, cell = big square, round = choose one ---- */
+  .box, .cell {
+    appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer;
+    border: 1px solid #000; border-radius: 0; background: #fff;
+  }
+  .box { width: 11px; height: 11px; }
+  .box.lg { width: 18px; height: 18px; vertical-align: -4px; }
+  .box.round { border-radius: 50%; }
+  .cell { width: .44in; height: .23in; }
+  .box:checked:not(.round), .cell:checked {
+    background:
+      linear-gradient(to top right, transparent calc(50% - .7px), #000 calc(50% - .7px), #000 calc(50% + .7px), transparent calc(50% + .7px)),
+      linear-gradient(to bottom right, transparent calc(50% - .7px), #000 calc(50% - .7px), #000 calc(50% + .7px), transparent calc(50% + .7px));
+  }
+  .box.round:checked { background: radial-gradient(#000 0 2.5px, #fff 3px); }
+  .box:disabled { cursor: default; }
+  .opt { display: flex; align-items: center; gap: 4px; font-weight: bold; cursor: pointer; }
+  .cells .opt { margin-top: -1px; font-size: 8pt; }
+
+  /* ---- masthead ---- */
+  .mast { display: grid; grid-template-columns: 1.7in 1fr 1.7in; align-items: end; }
+  .mast .actions { font-size: 12pt; font-weight: bold; display: grid; gap: 8px; }
+  .mast .actions label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .mast .center { text-align: center; font-weight: bold; }
+  .logo { display: block; height: .34in; margin: 0 auto 2px; }
+  .spec { font-size: 9pt; }
+  .ttl { font-size: 12pt; }
+  .mast .code { text-align: center; font-size: 7pt; align-self: center; padding-top: .3in; }
+  .barcode { display: block; width: 1.45in; height: .26in; margin: 0 auto 1px; }
+
+  /* ---- patient ---- */
+  .name { display: grid; grid-template-columns: repeat(3, 1fr); gap: .1in; flex: 1; }
+  .name .fill { width: 100%; }
+  .row.patient { align-items: flex-start; }
+  .name small { display: block; text-align: center; font-size: 10pt; font-weight: bold; }
+
+  /* ---- pre-procedural band ---- */
+  .band { display: flex; gap: .14in; margin-top: .08in; }
+  .band .left { flex: 1; }
+  .band .left .row:first-of-type { margin-top: .06in; }
+  .band .left .row { margin-top: .1in; }
+  h2 { font-size: 13pt; margin: 0; }
+  .panel-title { font-weight: bold; font-size: 9.5pt; margin-bottom: 1px; }
+  .pso { width: 2.55in; }
+  .pso .panel-title { text-align: center; }
+  .fac { width: 1.4in; white-space: nowrap; }
+  .fac .cells .opt { font-size: 9.5pt; }
+  .fac .cell { height: .2in; }
+  .postop { width: .95in; font-weight: bold; }
+  .postop .opt { font-size: 9pt; margin-top: 2px; }
+  .note { font-weight: normal; font-size: 7pt; }
+  .inline-fill { display: flex; align-items: flex-end; gap: 3px; }
+  .inline-fill .fill { width: .55in; height: 12px; font-size: 8pt; }
+
+  /* ---- laterality + procedures ---- */
+  .lat { margin-top: .08in; font: italic bold 8pt Arial, Helvetica, sans-serif; text-decoration: underline; }
+  .proc { display: flex; gap: .12in; align-items: flex-start; margin-top: .06in; }
+  .proc .lines { flex: 1; }
+  .loc { width: 1.5in; border: 1px solid #000; padding: 2px 5px 3px; font-size: 7.5pt; line-height: 1.3; margin-top: .05in;
+         display: grid; grid-template-columns: .55in 1fr; column-gap: 4px; }
+  .loc > div { grid-column: 1 / -1; }
+  .loc .opt { font-weight: normal; gap: 5px; }
+  .loc .box { width: 8px; height: 8px; }
+
+  /* ---- bottom section ---- */
+  .bottom { display: grid; grid-template-columns: 3.75in 1fr; gap: .14in; margin-top: .1in; align-items: start; }
+  .box-panel { border: 1px solid #000; padding: 4px 8px 6px; }
+  .orders h3 { font-size: 9.5pt; margin: 0; text-decoration: underline; }
+  .order-list { display: grid; gap: .065in .2in; margin-top: .05in; }
+  .ord { display: flex; gap: 8px; align-items: flex-start; }
+  .ord .box { margin-top: 2px; }
+  .ord .x { width: 11px; text-align: center; font-weight: bold; flex: none; }
+  .ord .sub { display: flex; gap: .3in; margin-top: 3px; }
+  .ord .sub .opt { font-weight: normal; }
+  .other-tests { margin-top: .08in; }
+  .side { display: grid; grid-template-columns: 1.6in 1fr; gap: .1in; }
+  .side .span { grid-column: 1 / -1; }
+  .serif { font: bold 11.5pt "Times New Roman", Times, serif; }
+  .serif .fill { width: .8in; }
+  .hw + .hw { margin-top: .07in; }
+  .anes { margin-top: .07in; }
+  .pca { font: 8pt "Times New Roman", Times, serif; margin-top: 4px; }
+  .equip .cell { width: .36in; height: .19in; }
+  .equip .opt { white-space: nowrap; }
+  .wide .order-list { grid-template-columns: 1fr 1fr; font-size: 8.5pt; }
+  .bottom.wide { grid-template-columns: 1fr 1.65in; }
+  .wide .ord .box { margin-top: 1px; }
+  .hw-row { display: flex; gap: .2in; margin-top: .1in; }
+
+  /* ---- footer ---- */
+  .sig { display: grid; grid-template-columns: .9in 1fr; align-items: end; margin-top: .14in; }
+  .formno { font-size: 6pt; line-height: 1.15; }
+  .sig .row { margin: 0; }
+  .pat { margin-top: .12in; text-align: center; justify-content: center; }
+
+  /* ---- medication order page ---- */
+  .med .notice, .med .row { font-weight: bold; }
+  .med .notice { display: flex; justify-content: space-between; margin-top: .14in; }
+  .med h3 { font-size: 10pt; margin: .2in 0 0; }
+  .med .sites { display: flex; gap: .45in; align-items: center; margin-top: .14in; font: 9.5pt "Times New Roman", Times, serif; }
+  .med .sites > span { font-weight: bold; margin-right: .3in; }
+  .med .sites .opt { font-weight: normal; gap: 8px; }
+  .med h4 { font: bold 10pt "Times New Roman", Times, serif; margin: .16in 0 .02in; }
+  .med .drug { display: flex; gap: 10px; align-items: center; margin: .1in 0 0 .9in; font: 9.5pt "Times New Roman", Times, serif; cursor: pointer; }
+  .med .drug i { margin-left: 6px; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <strong>SSPAC {{ s.specialty }}</strong>
+  <button type="button" onclick="window.print()">Print</button>
+  <button type="button" onclick="if (confirm('Clear every field on this form?')) document.forms[0].reset()">Clear form</button>
+</div>
+<form autocomplete="off" onsubmit="return false">
+
+<section class="page">
+  {{ masthead() }}
+
+  <div class="row end">{{ field("Office Contact", "2.9in") }}</div>
+  <div class="row">
+    {{ field("Surgery Date:", "1.25in") }}
+    {{ field("Surgery Time:", "1.1in") }}
+    {{ field("Confirmation Number", grow=True) }}
+  </div>
+  <div class="row patient">
+    <span class="f">Patient:</span>
+    <div class="name">
+      {% for part in ["Last", "First", "Middle"] %}
+      <label><input class="fill"><small>{{ part }}</small></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="row" style="margin-top:.03in">
+    {{ field("SS#", "2.3in") }}
+    <label class="opt"><input type="radio" name="sex" class="box"> Male</label>
+    <label class="opt"><input type="radio" name="sex" class="box"> Female</label>
+    {{ field("DOB", grow=True) }}
+  </div>
+  <div class="row">
+    {{ field("Phone # Home", grow=True) }}
+    {{ field("Work", grow=True) }}
+    {{ field("Cell", grow=True) }}
+  </div>
+
+  <div class="band">
+    <div class="left">
+      <h2>Pre- procedural orders:</h2>
+      <div class="row">{{ field("Physician", grow=True) }}</div>
+      <div class="row">{{ field("Assistant", grow=True) }}</div>
+      <div class="row">{{ field("Length of OR time", "1.1in") }}</div>
+      {% if not s.pso %}{{ diagnosis_row() }}{% endif %}
+    </div>
+    {% if s.pso %}
+    <div class="pso">
+      <div class="panel-title">PSO-Patient Status Order</div>
+      <div class="cells">
+        {% for p in s.pso %}
+        <label class="opt"><input type="radio" name="pso" class="cell">
+          {{ p.text }}{% if p.note %}&nbsp;<span class="note">{{ p.note }}</span>{% endif %}
+          {% if p.fill %}<span class="inline-fill note">({{ p.fill }}<input class="fill" aria-label="{{ p.fill }}">)</span>{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      {% if s.unitRequested %}<div class="row" style="margin-top:.06in">{{ field("Unit Requested", grow=True) }}</div>{% endif %}
+    </div>
+    {% endif %}
+    <div class="fac">
+      <div class="panel-title">Facility</div>
+      <div class="cells">
+        {% for f in s.facilities %}
+        <label class="opt"><input type="radio" name="facility" class="cell"> {{ f }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    {% if s.postOpDestination %}
+    <div class="postop">
+      <div class="panel-title">Post-Op Destination</div>
+      {% for d in s.postOpDestination %}
+      <label class="opt"><input type="radio" name="postop" class="box"> {{ d }}</label>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if s.pso %}{{ diagnosis_row() }}{% endif %}
+  {% for ins in s.insurance %}
+  <div class="row">
+    {{ field(ins ~ " Ins Policy #", grow=True) }}
+    {{ field("Grp#", "1.1in") }}
+    {{ field("Subscriber", "1.7in") }}
+  </div>
+  {% endfor %}
+
+  <div class="lat">{% for n in s.lateralityNotes %}{{ n }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div>
+
+  {% for name in s.procedures %}
+  <div class="proc">
+    <div class="lines">
+      <div class="row" style="margin-top:.05in">{{ field("Permit/ " ~ name ~ " Procedure", grow=True) }}</div>
+      <div class="row" style="margin-top:.1in"><input class="fill" style="flex:1" aria-label="{{ name }} procedure, continued">{{ field("(CPT codes:", "2.3in") }}<b>)</b></div>
+    </div>
+    <div class="loc" role="radiogroup" aria-label="{{ name }} procedure location">
+      <div>Location:</div>
+      {% for l in ["Right", "Left", "Bilateral", "No laterality"] %}
+      <label class="opt"><input type="radio" name="lat{{ loop.index0 }}-{{ name }}" class="box"> {{ l }}</label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  <div class="row">{{ field("Comments", grow=True) }}</div>
+
+  {% macro order_box() %}
+  <div class="box-panel orders">
+    <h3>{{ s.ordersTitle }}</h3>
+    <div class="order-list">
+      {% for o in s.orderSets %}
+      <div class="ord">
+        {% if o.locked %}<span class="x" title="Always ordered">X</span>
+        {% elif o.checkbox %}<input type="checkbox" class="box" id="ord{{ loop.index }}"{{ ' checked' if o.checked }}>
+        {% endif %}
+        <div>
+          {% if o.fill %}{{ field(o.text, "1.6in") }}
+          {% else %}<label for="ord{{ loop.index }}">{{ o.text }}</label>{% if o.note %} {{ o.note }}{% endif %}
+          {% endif %}
+          {% if o.options %}
+          <div class="sub">
+            {% set outer = loop.index %}
+            {% for opt in o.options['items'] %}
+            <label class="opt">{% if o.options.type == "radio" %}<input type="radio" class="box round" name="ord{{ outer }}-opt">{% else %}<input type="checkbox" class="box">{% endif %} {{ opt }}</label>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if s.otherTestsLines %}
+    <div class="other-tests">{{ field("Other Tests", grow=True) }}{{ lines(s.otherTestsLines - 1) }}</div>
+    {% endif %}
+  </div>
+  {% endmacro %}
+
+  {% if s.bottomLayout == "wideOrders" %}
+  <div class="row">{{ field("ALLERGIES", grow=True) }}</div>
+  <div class="bottom wide">
+    <div>
+      <div class="wide">{{ order_box() }}</div>
+      <div class="hw-row">{{ hw_boxes() }}</div>
+    </div>
+    <div>
+      {{ equipment_box() }}
+      {{ anesthesia_box(pca=False) }}
+    </div>
+  </div>
+  {% else %}
+  <div class="bottom">
+    {{ order_box() }}
+    <div class="side">
+      <div class="box-panel span">{{ field("Allergies", grow=True, cls="serif") }}{{ lines(2) }}</div>
+      <div>{{ hw_boxes() }}{{ anesthesia_box() }}</div>
+      {{ equipment_box() }}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="sig">
+    <div class="formno">Form # {{ s.formNumber }}<br>Updated {{ s.updatedDisplay }}</div>
+    <div class="row">{{ field("Physician Signature", grow=True) }}{{ field("Date", ".9in") }}{{ field("Time", ".8in") }}</div>
+  </div>
+  {% if s.patLine %}
+  <div class="row pat">{{ field("Please call " ~ s.patPhone ~ " for Pre-Admission Testing Appt: Date", "1in") }}{{ field("Time", ".8in") }}</div>
+  {% endif %}
+</section>
+
+{% for p in s.extraPages %}
+{% if p.type == "medicationOrders" %}
+<section class="page med">
+  {{ masthead(show_actions=False) }}
+  <div class="notice">{% for n in p.notice %}<span>{{ n }}</span>{% endfor %}</div>
+  <div class="row">{{ field("Patient Name:", grow=True) }}{{ field("DOB", "1.3in") }}{{ field("Surgery Date", "1in") }}</div>
+  <div class="row">{{ field("Ht:", "1.2in") }}{{ field("Wt:", "1.3in") }}{{ field("Allergies:", grow=True) }}</div>
+  <h3>{{ p.title }}<br>&nbsp;&nbsp;{{ p.subtitle }}</h3>
+  <div class="sites">
+    <span>{{ p.sitePrompt }}</span>
+    {% for site in p.sites %}<label class="opt"><input type="radio" name="med{{ loop.index0 }}-site" class="box"> {{ site }}</label>{% endfor %}
+  </div>
+  {% for g in p.groups %}
+  <h4>{{ g.name }}</h4>
+  {% for drug, sig in g['items'] %}
+  <label class="drug"><input type="checkbox" class="box"> <span>{{ drug }} <i>{{ sig }}</i></span></label>
+  {% endfor %}
+  {% endfor %}
+</section>
+{% endif %}
+{% endfor %}
+
+</form>
+<script>
+  // Let a selected radio button be cleared by clicking it again.
+  document.addEventListener('mousedown', e => {
+    const r = e.target.closest('label')?.querySelector('input[type=radio]') ?? (e.target.matches('input[type=radio]') ? e.target : null);
+    if (r) r.dataset.was = r.checked;
+  });
+  document.addEventListener('click', e => {
+    const r = e.target;
+    if (r.matches('input[type=radio]') && r.dataset.was === 'true') r.checked = false;
+    if (r.dataset) delete r.dataset.was;
+  });
+</script>
+</body>
+</html>

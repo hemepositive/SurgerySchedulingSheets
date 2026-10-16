@@ -1,0 +1,30 @@
+{
+  "specialty": "Endoscopy",
+  "formNumber": "766088",
+  "updated": "2019-12-11",
+  "pso": [],
+  "unitRequested": false,
+  "facilities": ["HHM", "WC", "GMT", "Madison", "Endo Madison", "Endo WC", "Endo Main"],
+  "ordersTitle": "Implement the Following Power Plan",
+  "orderColumns": 2,
+  "orderSets": [
+    { "text": "Anesthesia Protocol and Specific Power Plan for Endo", "checked": true, "locked": true },
+    "Physician will place order in 1Chart",
+    "ENDO Gastroscopy/Colonoscopy/Flex Sigmoid/EUS Phased",
+    "ENDO Bone Marrow Phased",
+    "ENDO Gastrostomy Tube Insertion Phased",
+    "ENDO Rt Capsule OP Orders",
+    "ENDO Bronchoscopy Phased",
+    "ENDO Motility/24 hr Ph/Biofeedback Phased",
+    "ENDO Fecal Microbiota Transplant via Colonoscopy",
+    "ENDO ERCP Orders Phased",
+    "ENDO Sedation for ABR (Auditory Brainstem Response) Phased",
+    "ENDO Liver Biopsy Phased",
+    "ENDO Gastroscopy with ORBERA Intragastric Balloon Phased",
+    { "text": "OTHER", "fill": true, "checkbox": false }
+  ],
+  "otherTestsLines": 0,
+  "equipment": ["C-ARM", "Ultrasound", "Argon Laser", "Pediatric Scope", "Linear Scope", "Hematology"],
+  "bottomLayout": "wideOrders",
+  "patLine": false
+}

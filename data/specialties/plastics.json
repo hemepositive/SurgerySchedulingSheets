@@ -1,0 +1,22 @@
+{
+  "specialty": "Plastics",
+  "formNumber": "766094",
+  "updated": "2020-08-06",
+  "pso": [
+    "Admit to IP",
+    { "text": "Admit IP only", "note": "(medicare surgery list)" },
+    "Day Surgery"
+  ],
+  "unitRequested": false,
+  "facilities": ["HHM", "3RD Floor", "WC", "GMT", "Madison"],
+  "orderSets": [
+    "@anes",
+    "@surgeonOrders",
+    "PLASTICS PeriOp Phased",
+    "PEDS PLASTICS PeriOp Phased",
+    "GENSURG Implant Procedure PeriOp Phased",
+    "GENSURG Local PeriOp Phased",
+    "@capsConsult",
+    "@noMultimodal"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "specialty": "Dental",
+  "formNumber": "767129",
+  "updated": "2019-04-08",
+  "pso": [
+    "Admit to IP",
+    { "text": "Admit IP only", "note": "(medicare surgery list)" },
+    "Day Surgery"
+  ],
+  "unitRequested": false,
+  "facilities": ["HHM", "3RD Floor", "WC", "GMT", "Madison", "Endo Madison", "Endo WC", "Endo Main"],
+  "insurance": [],
+  "orderSets": [
+    "@anes",
+    "@surgeonOrders",
+    "PEDENT Dental Periop Phased",
+    "Age 14 or > LR @ 30 ml/hr",
+    "@capsConsult"
+  ],
+  "otherTestsLines": 1,
+  "equipment": ["C-ARM", "EEG", "Prosthesis", "SSEP", "Dental Cart", "Dental Chair"]
+}

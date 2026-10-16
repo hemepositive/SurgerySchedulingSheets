@@ -1,0 +1,83 @@
+{
+  "specialty": "Ophthalmic",
+  "formNumber": "766092",
+  "updated": "2022-02-16",
+  "pso": [
+    { "text": "Admit to IP", "fill": "Unit Requested" },
+    { "text": "Admit IP only", "note": "(medicare surgery list)" },
+    "Outpatient in a Bed",
+    "Day Surgery"
+  ],
+  "unitRequested": false,
+  "facilities": ["WC", "HHM", "GMT", "Madison"],
+  "insurance": ["Primary"],
+  "orderSets": [
+    "@anes",
+    "@surgeonOrders",
+    "OPH Ophthalmology Periop Phased",
+    {
+      "text": "OPH Dilation Drops PreOp Order",
+      "options": { "type": "radio", "items": ["Right", "Left", "Both"] }
+    },
+    {
+      "text": "OPH Non Dilation Drops PreOp Orders",
+      "options": { "type": "radio", "items": ["Right", "Left", "Both"] }
+    },
+    {
+      "text": "OPH Retinal Drops PreOp Orders",
+      "options": { "type": "radio", "items": ["Right", "Left", "Both"] }
+    },
+    {
+      "text": "OPH Endophthalmitis Medications",
+      "note": "(See Second Page)",
+      "options": { "type": "radio", "items": ["Right", "Left", "Both"] }
+    }
+  ],
+  "otherTestsLines": 0,
+  "equipment": ["Argon Laser", "C-ARM", "Prosthesis", "SSEP", "Jackson table", "Nuclear Medicine"],
+  "extraPages": [
+    {
+      "type": "medicationOrders",
+      "notice": ["For same day add on cases: Fax to HHWC pharmacy 256-265-7604", "Also send a copy with the patient"],
+      "title": "OPH Endophthalmitis Medications Powerplan-",
+      "subtitle": "Plan and initiate on patient’s arrival to preop department if not already done",
+      "sitePrompt": "The following medications are for the:",
+      "sites": ["Right Eye", "Left Eye", "Both Eyes"],
+      "groups": [
+        {
+          "name": "Intravitreal Injections",
+          "items": [
+            ["acyclovir intravitreal", "200 mcg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["amikacin intravitreal", "400 mcg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["bevacizumab intravitreal", "1.25 mg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["cefTAZidime intravitreal", "2.25 mg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["ceFAZolin intravitreal", "2.25 mg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["clindamycin intravitreal", "1 mg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["dexamethasone intravitreal", "1 mg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["voriconazole intravitreal", "100 mcg, Injection, On Call, For Intravitreal Injection in OR by Physician"],
+            ["vancomycin intravitreal", "1 mg, Injection, On Call, For Intravitreal Injection in OR by Physician"]
+          ]
+        },
+        {
+          "name": "Subconjunctival Injections",
+          "items": [
+            ["amikacin subconjunctival", "25 mg, Injection, On Call, For Subconjunctival Injection in OR by Physician"],
+            ["cefTAZidime subconjunctival", "125 mg, Injection, On Call, For Subconjunctival Injection in OR by Physician"],
+            ["ceFAZolin subconjunctival", "100 mg, Injection, On Call, For Subconjunctival Injection in OR by Physician"],
+            ["clindamycin subconjunctival", "50 mg, Injection, On Call, For Subconjunctival Injection in OR by Physician"],
+            ["dexamethasone subconjunctival", "10 mg, Injection, On Call, For Subconjunctival Injection in OR by Physician"],
+            ["vancomycin subconjunctival", "25 mg, Injection, On Call, For Subconjunctival Injection in OR by Physician"]
+          ]
+        },
+        {
+          "name": "Topical Eye Drops",
+          "items": [
+            ["tobramycin ophthalmic drops (15mg/mL)", "1 drops, Soln-Ophth, On Call"],
+            ["vancomycin ophthalmic drops (50/mg/mL)", "1 drops, Soln-Ophth, On Call"],
+            ["cefTAZidime ophthalmic drops (50mg/mL)", "1 drops, Soln-Ophth, On Call"]
+          ]
+        }
+      ]
+    }
+  ]
+}

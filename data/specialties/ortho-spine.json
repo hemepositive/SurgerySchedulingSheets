@@ -1,0 +1,20 @@
+{
+  "specialty": "Ortho / Spine",
+  "formNumber": "766093",
+  "updated": "2022-01-18",
+  "facilities": ["HHM", "WC", "Madison", "OST"],
+  "postOpDestination": ["Phase 2", "Obs Unit", "Floor"],
+  "orderSets": [
+    { "text": "Anesthesia PreAdmit/PreOp Testing Order", "checked": true, "locked": true },
+    "@surgeonOrders",
+    "ORTHO General Periop Hospital Phased",
+    "ORTHO Total Joint Periop Phased",
+    "ORTHO Spine Periop Phased",
+    "ORTHO Steroid Injection with Fluoroscopy",
+    "PEDORTHO General Periop Phased",
+    "@capsConsult",
+    "HOSP Patient Controlled Analgesia (NON-CAPS PCA)",
+    "@noMultimodal"
+  ],
+  "otherTestsLines": 1
+}

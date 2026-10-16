@@ -1,0 +1,16 @@
+{
+  "specialty": "Neuro / Pain",
+  "formNumber": "766091",
+  "updated": "2024-02-13",
+  "facilities": ["HHM", "ST02", "WC", "GMT", "Madison"],
+  "orderSets": [
+    "@anes",
+    "@surgeonOrders",
+    "NEUROSURG Major Periop Phased",
+    "NEUROSURG Minor Periop Phased",
+    "NEUROSURG Steroid Injection Periop Phased",
+    "PAIN Implantation Periop Phased",
+    "@capsConsult",
+    "@noMultimodal"
+  ]
+}

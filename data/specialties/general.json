@@ -1,0 +1,22 @@
+{
+  "specialty": "General",
+  "formNumber": "766089",
+  "updated": "2022-03-28",
+  "facilities": ["HHM", "3RD Floor", "WC", "GMT", "Madison"],
+  "orderSets": [
+    "@anes",
+    "@surgeonOrders",
+    "GENSURG PeriOp Hospital Phased",
+    "GENSURG Bariatric PeriOp Phased",
+    "GENSURG Implant Procedure PeriOp Phased",
+    {
+      "text": "COLOREC Colon ERAS PeriOp Hospital Phased",
+      "options": { "type": "checkbox", "items": ["Entereg", "Movantik"] }
+    },
+    "PEDSURG General Surgery Periop Phased",
+    "GENSURG Local Periop Phased",
+    "@capsConsult",
+    "@noMultimodal"
+  ],
+  "otherTestsLines": 1
+}
